@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معرض الصور</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0f1115;
+      color: #f3f4f6;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* طبقة التحميل */
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: #0f1115;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .ov.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    header {
+      max-width: 1100px;
+      margin: 0 auto 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: #9ca3af;
+      font-size: 0.95rem;
+    }
+
+    .gallery {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #181b22;
+      border: 1px solid #262b36;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .card img {
+      display: block;
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: #20242e;
+    }
+
+    .card .caption {
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: #e5e7eb;
+    }
+
+    .empty-msg {
+      max-width: 700px;
+      margin: 40px auto;
+      text-align: center;
+      background: #181b22;
+      border: 1px solid #262b36;
+      border-radius: 12px;
+      padding: 24px;
+      color: #d1d5db;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader" class="ov">
+    <div>جاري التحميل...</div>
+  </div>
+
+  <header>
+    <h1>معرض الصور</h1>
+    <p>نسخة جاهزة لـ GitHub Pages</p>
+  </header>
+
+  <main>
+    <div id="gallery" class="gallery"></div>
+    <div id="empty" class="empty-msg" style="display: none;"></div>
+  </main>
+
+  <script>
+    // ضع أسماء أو مسارات صورك هنا داخل نفس المستودع (مثلاً: 'img1.jpg')
+    const PHOTOS = [
+      // { src: 'img1.jpg', title: 'صورة 1' },
+      // { src: 'img2.jpg', title: 'صورة 2' },
+    ];
+
+    const galleryEl = document.getElementById('gallery');
+    const emptyEl = document.getElementById('empty');
+    const loaderEl = document.getElementById('loader');
+
+    function hideLoader() {
+      loaderEl.classList.add('hidden');
+    }
+
+    function renderGallery() {
+      if (!Array.isArray(PHOTOS) || PHOTOS.length === 0) {
+        emptyEl.style.display = 'block';
+        emptyEl.innerHTML =
+          'لم يتم إضافة صور بعد في المصفوفة <code>PHOTOS</code>.<br>' +
+          'ارفع صورك إلى نفس المستودع على GitHub ثم أضف أسماءها داخل <code>PHOTOS</code>.';
+        return;
+      }
+
+      PHOTOS.forEach((item, index) => {
+        const src = typeof item === 'string' ? item : item.src;
+        const title = typeof item === 'object' && item.title ? item.title : `صورة ${index + 1}`;
+
+        if (!src) return;
+
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = title;
+        img.loading = 'lazy';
+        img.onerror = () => {
+          img.alt = `تعذر تحميل: ${title}`;
+        };
+
+        const caption = document.createElement('div');
+        caption.className = 'caption';
+        caption.textContent = title;
+
+        card.appendChild(img);
+        card.appendChild(caption);
+        galleryEl.appendChild(card);
+      });
+    }
+
+    // إخفاء طبقة التحميل في كل الأحوال حتى لا تبقى الشاشة سوداء
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGallery();
+      hideLoader();
+    });
+
+    // أمان إضافي إذا تأخر أي شيء
+    setTimeout(hideLoader, 2000);
+  </script>
+</body>
+</html>
